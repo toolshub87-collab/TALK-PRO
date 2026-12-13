@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a33">
+<meta name="description" content="TALK PRO — traducteur vocal et écrit français-anglais avec apprentissage.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>TALK PRO — Instant Translator</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#17233d;--muted:#68758d;--navy:#101a33;--blue:#2864d7;--green:#12805c;--line:#e2e8f1;--card:#fff;--soft:#edf3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#101a33,#203b70);color:white;padding:22px max(18px,calc((100% - 1080px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;letter-spacing:1.5px;font-size:21px}.tag{font-size:12px;color:#c6d5f5}
+main{max-width:1080px;margin:22px auto;padding:0 16px 40px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:18px}.tab{border:1px solid var(--line);background:white;border-radius:999px;padding:10px 16px;color:var(--muted);font-weight:700;white-space:nowrap;cursor:pointer}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px #24395b0b}.card h2{margin:0 0 5px;font-size:19px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:12px 0 6px}select,textarea,input{font:inherit;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink)}textarea{min-height:128px;resize:vertical}
+button{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-weight:750;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--blue);color:white}.dark{background:var(--navy);color:white}.green{background:var(--green);color:white}.light{background:var(--soft);color:#244d9e}.mutedbtn{background:#f0f3f8;color:#45536b}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.result{white-space:pre-wrap;min-height:128px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#f9fbfe}.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}.voicebox{display:grid;grid-template-columns:1fr 1fr;gap:12px}.voice{border-radius:16px;padding:18px;text-align:center;background:#edf3ff}.voice.eng{background:#e8f6ef}.mic{width:64px;height:64px;border-radius:50%;font-size:25px;margin:12px auto;display:grid;place-items:center}.mic.fr{background:#2864d7;color:white}.mic.en{background:#12805c;color:white}.voice p{font-size:13px;color:var(--muted);margin:4px 0}
+.history{display:flex;flex-direction:column;gap:9px}.item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.item small{color:var(--muted)}.item p{margin:5px 0}
+.word{font-size:24px;font-weight:850;margin:8px 0}.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);width:0}
+.note{background:#fff8e8;border:1px solid #f2dfb4;padding:12px;border-radius:12px;color:#6e531a;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.voicebox{grid-template-columns:1fr 1fr}main{margin-top:14px}.card{padding:15px}}
+@media(max-width:390px){.voicebox{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">TALK PRO</div><div class="tag">INSTANT TRANSLATOR · FRANÇAIS ↔ ENGLISH</div></div><div class="tag">Prototype v1.0</div></div></header>
+<main>
+<nav class="tabs" aria-label="Navigation">
+<button class="tab active" data-tab="conversation">🎙 Conversation</button>
+<button class="tab" data-tab="written">✍️ Traduction écrite</button>
+<button class="tab" data-tab="learning">📘 Apprentissage</button>
+<button class="tab" data-tab="history">🕘 Historique</button>
+</nav>
+
+<section class="panel active" id="conversation">
+<div class="card">
+<h2>Conversation bilingue</h2><p class="sub">Choisis ton sens de traduction, parle, puis écoute la traduction.</p>
+<div class="voicebox">
+<div class="voice"><strong>JE PARLE FRANÇAIS</strong><div><button class="mic fr" id="listenFr" aria-label="Parler français">🎙</button></div><p>Appuie et parle en français</p><button class="light" id="speakFrResult">🔊 Écouter en anglais</button></div>
+<div class="voice eng"><strong>THEY SPEAK ENGLISH</strong><div><button class="mic en" id="listenEn" aria-label="Speak English">🎙</button></div><p>Tap and speak in English</p><button class="light" id="speakEnResult">🔊 Écouter en français</button></div>
+</div>
+<label>Texte reconnu</label><div class="result" id="voiceSource">Ton texte apparaîtra ici…</div>
+<label>Traduction</label><div class="result" id="voiceTarget">La traduction apparaîtra ici…</div>
+<div class="actions"><button class="mutedbtn" id="copyVoice">Copier la traduction</button><button class="mutedbtn" id="clearVoice">Effacer</button></div>
+<div class="status" id="voiceStatus" role="status">Prêt. Autorise l'accès au microphone lorsque le navigateur le demande.</div>
+</div>
+<div class="note" style="margin-top:14px">Astuce : pour une meilleure reconnaissance vocale, utilise Chrome ou Edge récent, avec une connexion Internet et un microphone autorisé. La conversation continue nécessite de lancer chaque prise de parole séparément.</div>
+</section>
+
+<section class="panel" id="written">
+<div class="grid">
+<div class="card"><h2>Traduction écrite</h2><p class="sub">Écris ou colle ton texte.</p>
+<label for="direction">Sens de traduction</label><select id="direction"><option value="fr|en">Français → Anglais</option><option value="en|fr">English → Français</option></select>
+<label for="sourceText">Texte à traduire</label><textarea id="sourceText" placeholder="Écris ton texte ici…"></textarea>
+<div class="actions"><button class="primary" id="translateBtn">Traduire</button><button class="mutedbtn" id="swapBtn">⇄ Inverser</button><button class="mutedbtn" id="clearText">Effacer</button></div>
+<div class="status" id="textStatus" role="status"></div></div>
+<div class="card"><h2>Résultat</h2><p class="sub">Tu peux écouter, copier ou réutiliser la traduction.</p>
+<div class="result" id="writtenResult">La traduction apparaîtra ici…</div>
+<div class="actions"><button class="light" id="speakWritten">🔊 Écouter</button><button class="mutedbtn" id="copyWritten">Copier</button></div>
+</div></div>
+</section>
+
+<section class="panel" id="learning">
+<div class="grid">
+<div class="card"><h2>Ton anglais professionnel</h2><p class="sub">Petites séances pour progresser à ton rythme.</p>
+<div class="progress"><span id="progressBar"></span></div><p class="sub" id="progressLabel">0 leçon terminée</p>
+<div id="lessonArea"></div>
+<div class="actions"><button class="primary" id="nextLesson">Commencer / Leçon suivante</button><button class="green" id="markLesson">J'ai appris cette leçon ✓</button></div>
+</div>
+<div class="card"><h2>Prononciation</h2><p class="sub">Écoute, répète, puis compare avec la phrase modèle.</p>
+<div class="word" id="practicePhrase">I offer legal advice.</div>
+<p id="practiceMeaning">Je propose des conseils juridiques.</p>
+<div class="actions"><button class="light" id="hearPhrase">🔊 Écouter le modèle</button><button class="primary" id="recordPractice">🎙 M'enregistrer</button></div>
+<div class="result" id="practiceTranscript">Ta prononciation reconnue apparaîtra ici.</div>
+<div class="status" id="practiceStatus">La reconnaissance compare les mots entendus au modèle. Ce n'est pas une évaluation phonétique experte.</div>
+</div></div>
+</section>
+
+<section class="panel" id="history">
+<div class="card"><h2>Historique des traductions</h2><p class="sub">Les dernières traductions sont conservées localement sur cet appareil.</p><div class="history" id="historyList"><p class="sub">Aucune traduction pour le moment.</p></div><div class="actions"><button class="mutedbtn" id="clearHistory">Vider l'historique</button></div></div>
+</section>
+<footer>TALK PRO · Prototype professionnel · Les traductions nécessitent une connexion Internet.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let lastVoiceTranslation='', lastWrittenTranslation='', currentLesson=0;
+const lessons=[
+{title:"Se présenter",phrase:"My name is Raphael. I'm from Cameroon.",meaning:"Je m'appelle Raphaël. Je viens du Cameroun.",tip:"I'm from Cameroon = Je viens du Cameroun."},
+{title:"Présenter son métier",phrase:"I am an intellectual property consultant.",meaning:"Je suis consultant en propriété intellectuelle.",tip:"Consultant se prononce approximativement : keun-SEUL-teunt."},
+{title:"Décrire ses services",phrase:"I offer legal advice.",meaning:"Je propose des conseils juridiques.",tip:"Offer = proposer ; legal advice = conseils juridiques."},
+{title:"Protéger les entreprises",phrase:"I help businesses protect their rights.",meaning:"J'aide les entreprises à protéger leurs droits.",tip:"Business = entreprise ; rights = droits."},
+{title:"Demander de répéter",phrase:"Could you please repeat that?",meaning:"Pourriez-vous répéter, s'il vous plaît ?",tip:"Could you please… est une formule polie."},
+{title:"Comprendre son interlocuteur",phrase:"Let me make sure I understand.",meaning:"Laissez-moi vérifier que j'ai bien compris.",tip:"Une phrase utile en réunion et en négociation."},
+{title:"Parler d'un contrat",phrase:"We need to review this contract.",meaning:"Nous devons examiner ce contrat.",tip:"Review = examiner / réviser selon le contexte."},
+{title:"Conclure une réunion",phrase:"Thank you for your time. I will get back to you.",meaning:"Merci pour votre temps. Je reviendrai vers vous.",tip:"I will get back to you = je vous recontacterai."}
+];
+function setStatus(id,msg){$(id).textContent=msg}
+function speak(text,lang){if(!('speechSynthesis'in window)){alert("La synthèse vocale n'est pas disponible sur ce navigateur.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.92;speechSynthesis.speak(u)}
+function addHistory(from,to,src,dst){let h=JSON.parse(localStorage.getItem('talkpro_history')||'[]');h.unshift({from,to,src,dst,date:new Date().toLocaleString()});h=h.slice(0,40);localStorage.setItem('talkpro_history',JSON.stringify(h));renderHistory()}
+async function translate(text,from,to){
+ if(!text.trim())throw new Error("Saisis ou dicte d'abord un texte.");
+ const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+from+'|'+to;
+ const res=await fetch(url);if(!res.ok)throw new Error("Le service de traduction ne répond pas. Réessaie.");
+ const data=await res.json();if(data.responseStatus!==200)throw new Error(data.responseDetails||"Traduction indisponible.");
+ return data.responseData.translatedText;
+}
+async function doVoice(lang){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setStatus('voiceStatus',"Reconnaissance vocale non prise en charge. Essaie Chrome sur Android ou ordinateur.");return}
+ const rec=new SR();rec.lang=lang==='fr'?'fr-FR':'en-US';rec.interimResults=false;rec.maxAlternatives=1;
+ setStatus('voiceStatus',"Écoute en cours… Parle maintenant.");
+ rec.onresult=async e=>{const src=e.results[0][0].transcript;$('voiceSource').textContent=src;const from=lang,to=lang==='fr'?'en':'fr';setStatus('voiceStatus',"Traduction en cours…");try{const dst=await translate(src,from,to);$('voiceTarget').textContent=dst;lastVoiceTranslation=dst;addHistory(from,to,src,dst);setStatus('voiceStatus',"Traduction terminée. Tu peux écouter la réponse.");speak(dst,to==='en'?'en-US':'fr-FR')}catch(err){setStatus('voiceStatus',err.message)}};
+ rec.onerror=e=>setStatus('voiceStatus',"Erreur microphone : "+e.error+". Vérifie l'autorisation du microphone.");
+ rec.onend=()=>{};rec.start();
+}
+$('listenFr').onclick=()=>doVoice('fr');$('listenEn').onclick=()=>doVoice('en');
+$('speakFrResult').onclick=()=>lastVoiceTranslation?speak(lastVoiceTranslation,'en-US'):setStatus('voiceStatus',"Aucune traduction anglaise à écouter.");
+$('speakEnResult').onclick=()=>lastVoiceTranslation?speak(lastVoiceTranslation,'fr-FR'):setStatus('voiceStatus',"Aucune traduction française à écouter.");
+$('copyVoice').onclick=()=>copy(lastVoiceTranslation);$('clearVoice').onclick=()=>{$('voiceSource').textContent='Ton texte apparaîtra ici…';$('voiceTarget').textContent='La traduction apparaîtra ici…';lastVoiceTranslation='';setStatus('voiceStatus','Prêt.')};
+$('translateBtn').onclick=async()=>{const [from,to]=$('direction').value.split('|'),src=$('sourceText').value;setStatus('textStatus',"Traduction en cours…");$('translateBtn').disabled=true;try{const dst=await translate(src,from,to);$('writtenResult').textContent=dst;lastWrittenTranslation=dst;addHistory(from,to,src,dst);setStatus('textStatus',"Traduction terminée.");}catch(e){setStatus('textStatus',e.message)}finally{$('translateBtn').disabled=false}};
+$('swapBtn').onclick=()=>{$('direction').value=$('direction').value==='fr|en'?'en|fr':'fr|en';const old=$('sourceText').value;$('sourceText').value=lastWrittenTranslation||old;$('writtenResult').textContent='La traduction apparaîtra ici…';lastWrittenTranslation=''};
+$('clearText').onclick=()=>{$('sourceText').value='';$('writtenResult').textContent='La traduction apparaîtra ici…';lastWrittenTranslation='';setStatus('textStatus','')};
+$('speakWritten').onclick=()=>{if(lastWrittenTranslation){const to=$('direction').value.split('|')[1];speak(lastWrittenTranslation,to==='en'?'en-US':'fr-FR')}};
+$('copyWritten').onclick=()=>copy(lastWrittenTranslation);
+function copy(t){if(!t){alert("Aucun texte à copier.");return}navigator.clipboard?.writeText(t).then(()=>alert("Texte copié." )).catch(()=>alert("Copie non disponible sur ce navigateur."))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='history')renderHistory()});
+function renderHistory(){const h=JSON.parse(localStorage.getItem('talkpro_history')||'[]');$('historyList').innerHTML=h.length?h.map(x=>`<div class="item"><small>${x.from.toUpperCase()} → ${x.to.toUpperCase()} · ${x.date}</small><p>${escapeHtml(x.src)}</p><p><strong>${escapeHtml(x.dst)}</strong></p></div>`).join(''):'<p class="sub">Aucune traduction pour le moment.</p>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('clearHistory').onclick=()=>{if(confirm("Vider tout l'historique ?")){localStorage.removeItem('talkpro_history');renderHistory()}}
+function showLesson(){const l=lessons[currentLesson%lessons.length];$('lessonArea').innerHTML=`<p class="sub">LEÇON ${currentLesson+1} · ${l.title}</p><div class="word">${l.phrase}</div><p>${l.meaning}</p><div class="note">${l.tip}</div>`;$('practicePhrase').textContent=l.phrase;$('practiceMeaning').textContent=l.meaning;updateProgress()}
+function updateProgress(){const n=Number(localStorage.getItem('talkpro_lessons')||0);$('progressBar').style.width=Math.min(100,n/lessons.length*100)+'%';$('progressLabel').textContent=n+' leçon(s) terminée(s)'}
+$('nextLesson').onclick=()=>{showLesson()};$('markLesson').onclick=()=>{let n=Number(localStorage.getItem('talkpro_lessons')||0);localStorage.setItem('talkpro_lessons',Math.min(lessons.length,n+1));currentLesson=(currentLesson+1)%lessons.length;showLesson()};
+$('hearPhrase').onclick=()=>speak($('practicePhrase').textContent,'en-US');
+$('recordPractice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('practiceStatus').textContent="Reconnaissance vocale indisponible sur ce navigateur.";return}const r=new SR();r.lang='en-US';r.onresult=e=>{$('practiceTranscript').textContent=e.results[0][0].transcript;$('practiceStatus').textContent="Compare les mots reconnus avec la phrase modèle. La ponctuation et l'accent peuvent varier."};r.onerror=e=>$('practiceStatus').textContent="Erreur : "+e.error;r.start();$('practiceStatus').textContent="Écoute… répète la phrase en anglais."};
+showLesson();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "appId": "com.talkpro.translator",
+  "appName": "TALK PRO",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
